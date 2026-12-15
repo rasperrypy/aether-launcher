@@ -1,0 +1,30 @@
+name: Release installers
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/release.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download installers
+        run: |
+          curl -fL --retry 3 -o "Aether Launcher-1.0.0-setup-x64.exe" "https://aether-downloads.rasperrypy-off.workers.dev/Aether%20Launcher-1.0.0-setup-x64.exe"
+          curl -fL --retry 3 -o "DAether-0.1.0-setup-x64.exe" "https://aether-downloads.rasperrypy-off.workers.dev/DAether-0.1.0-setup-x64.exe"
+          echo "4cbaa4087f1d3d4ac121968798ca8ae5e6481f4deaa23cd9e34148bf8e1b3183  Aether Launcher-1.0.0-setup-x64.exe" | sha256sum -c -
+          echo "6ac0006d3fa94a982eeb3830def5f761bb63e20d40ea868bdd05d17c396136e4  DAether-0.1.0-setup-x64.exe" | sha256sum -c -
+      - name: Create release and upload assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view v1.0.0 >/dev/null 2>&1; then
+            gh release create v1.0.0 --title "Aether Launcher 1.0.0 et DAether 0.1.0" --notes "Installateurs Windows 10 et 11, 64 bits. Aether Launcher 1.0.0 et DAether 0.1.0 (projet separe). Fichiers non signes : Windows peut afficher un avertissement."
+          fi
+          gh release upload v1.0.0 "Aether Launcher-1.0.0-setup-x64.exe" "DAether-0.1.0-setup-x64.exe" --clobber
