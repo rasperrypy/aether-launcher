@@ -23,8 +23,7 @@ jobs:
       - name: Create release and upload assets
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_REPO: ${{ github.repository }}
         run: |
-          if ! gh release view v1.0.0 >/dev/null 2>&1; then
-            gh release create v1.0.0 --title "Aether Launcher 1.0.0 et DAether 0.1.0" --notes "Installateurs Windows 10 et 11, 64 bits. Aether Launcher 1.0.0 et DAether 0.1.0 (projet separe). Fichiers non signes : Windows peut afficher un avertissement."
-          fi
+          gh release view v1.0.0 >/dev/null 2>&1 || gh release create v1.0.0 --title "Aether Launcher 1.0.0 et DAether 0.1.0" --notes "Installateurs Windows 10 et 11, 64 bits. Aether Launcher 1.0.0 et DAether 0.1.0 (projet separe). Fichiers non signes : Windows peut afficher un avertissement."
           gh release upload v1.0.0 "Aether Launcher-1.0.0-setup-x64.exe" "DAether-0.1.0-setup-x64.exe" --clobber
